@@ -1,5 +1,5 @@
-import React, { useRef, useEffect } from 'react';
-import MonacoEditor from '@monaco-editor/react';
+import React, { useRef, useEffect, useState } from 'react';
+import MonacoEditor, { OnMount } from '@monaco-editor/react';
 import type { editor } from 'monaco-editor';
 import useProjectStore from '../state/useProjectStore';
 import { compileTypst, fetchPdfFromUrl } from '../api/compiler';
@@ -19,6 +19,7 @@ const Editor: React.FC = () => {
 
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
   const decorationsRef = useRef<string[]>([]);
+  const [isEditorReady, setIsEditorReady] = useState(false);
 
   const selectedFile = selectedFileId ? files[selectedFileId] : null;
 
@@ -73,8 +74,10 @@ const Editor: React.FC = () => {
     debouncedCompile(value);
   };
 
-  const handleEditorDidMount = (editor: editor.IStandaloneCodeEditor) => {
+  const handleEditorDidMount: OnMount = (editor) => {
     editorRef.current = editor;
+    setIsEditorReady(true);
+    console.log('Monaco Editor mounted successfully');
   };
 
   useEffect(() => {
@@ -115,10 +118,10 @@ const Editor: React.FC = () => {
   }, [compileError]);
 
   useEffect(() => {
-    if (selectedFile) {
+    if (selectedFile && isEditorReady) {
       debouncedCompile(selectedFile.content);
     }
-  }, [selectedFileId]);
+  }, [selectedFileId, isEditorReady]);
 
   if (!selectedFile) {
     return (
@@ -141,23 +144,37 @@ const Editor: React.FC = () => {
           margin-left: 3px;
         }
       `}</style>
-      <div className="flex-1">
-        <MonacoEditor
-          height="100%"
-          language="markdown"
-          theme="vs-dark"
-          value={selectedFile.content}
-          onChange={handleEditorChange}
-          onMount={handleEditorDidMount}
-          options={{
-            minimap: { enabled: true },
-            fontSize: 14,
-            tabSize: 2,
-            automaticLayout: true,
-            scrollBeyondLastLine: false,
-            wordWrap: 'on',
-          }}
-        />
+      <div className="flex-1 flex flex-col">
+        <div className="bg-gray-800 px-4 py-2 border-b border-gray-700 text-sm text-gray-300">
+          {selectedFile.name}
+        </div>
+        <div className="flex-1 relative">
+          <MonacoEditor
+            height="100%"
+            language="markdown"
+            theme="vs-dark"
+            value={selectedFile.content}
+            onChange={handleEditorChange}
+            onMount={handleEditorDidMount}
+            loading={
+              <div className="flex items-center justify-center h-full bg-gray-900 text-gray-400">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                  <p>Loading Editor...</p>
+                </div>
+              </div>
+            }
+            options={{
+              minimap: { enabled: true },
+              fontSize: 14,
+              tabSize: 2,
+              automaticLayout: true,
+              scrollBeyondLastLine: false,
+              wordWrap: 'on',
+              padding: { top: 16, bottom: 16 },
+            }}
+          />
+        </div>
       </div>
     </>
   );

@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import './monaco-config';
 import App from './App';
 import './index.css';
 
