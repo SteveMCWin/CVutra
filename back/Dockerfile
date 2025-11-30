@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y \
     # Typst dependencies
     curl \
     wget \
-    xz-utils \ 
+    xz-utils \
     # For PDF manipulation
     poppler-utils \
     # Cleanup

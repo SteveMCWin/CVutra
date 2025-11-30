@@ -2,6 +2,8 @@ from fastapi import APIRouter, HTTPException, status
 from fastapi.responses import Response, FileResponse
 import logging
 import time
+import base64
+import hashlib
 from pathlib import Path
 
 from app.models.schemas import (
@@ -47,7 +49,6 @@ async def compile_document(request: CompileRequest):
         # For small files (< 1MB), return base64 directly
         # For larger files, save to disk and return URL
         if len(output_bytes) < 1024 * 1024:  # 1MB
-            import base64
             output_base64 = base64.b64encode(output_bytes).decode('utf-8')
             compile_time = time.time() - start_time
 
@@ -61,7 +62,6 @@ async def compile_document(request: CompileRequest):
             )
         else:
             # Save to disk and return URL
-            import hashlib
             file_hash = hashlib.sha256(
                 request.source.encode()).hexdigest()[:16]
             output_path = compiler.save_output(
@@ -116,18 +116,20 @@ async def compile_document(request: CompileRequest):
     400: {"model": CompileErrorSchema},
     500: {"model": CompileErrorSchema}
 })
-async def compile_typst(source: str, output_format: OutputFormat = OutputFormat.PDF):
+async def compile_typst(request: CompileRequest):
     """
     Convenience endpoint for compiling Typst documents
 
+    Accepts a JSON body with:
     - **source**: Typst source code
+    - **format**: Must be "typst"
     - **output_format**: Desired output format (pdf or png)
     """
-    request = CompileRequest(
-        source=source,
-        format="typst",
-        output_format=output_format
-    )
+    if request.format.value != "typst":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This endpoint only accepts Typst format"
+        )
     return await compile_document(request)
 
 
@@ -135,19 +137,27 @@ async def compile_typst(source: str, output_format: OutputFormat = OutputFormat.
     400: {"model": CompileErrorSchema},
     500: {"model": CompileErrorSchema}
 })
-async def compile_latex(source: str):
+async def compile_latex(request: CompileRequest):
     """
     Convenience endpoint for compiling LaTeX documents
 
+    Accepts a JSON body with:
     - **source**: LaTeX source code
+    - **format**: Must be "latex"
+    - **output_format**: Must be "pdf" (LaTeX only supports PDF)
 
     Note: LaTeX only supports PDF output
     """
-    request = CompileRequest(
-        source=source,
-        format="latex",
-        output_format=OutputFormat.PDF
-    )
+    if request.format.value != "latex":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This endpoint only accepts LaTeX format"
+        )
+    if request.output_format != OutputFormat.PDF:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="LaTeX only supports PDF output"
+        )
     return await compile_document(request)
 
 
