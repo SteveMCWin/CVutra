@@ -7,10 +7,14 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies
 node_modules
 dist
 dist-ssr
 *.local
+
+# Vite cache (DODATO)
+.vite
 
 # Editor directories and files
 .vscode/*
@@ -22,3 +26,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment variables (DODATO)
+.env
+.env.local
+.env.*.local
