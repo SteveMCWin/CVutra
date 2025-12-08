@@ -8,6 +8,7 @@ logger = logging.getLogger(__name__)
 
 class AIServiceError(Exception):
     """Custom exception for AI service errors"""
+
     def __init__(self, message: str, error_type: str = "ai_error"):
         self.message = message
         self.error_type = error_type
@@ -16,14 +17,14 @@ class AIServiceError(Exception):
 
 class AIResumeOptimizer:
     """Service for optimizing resumes using Groq AI"""
-    
-    def __init__(self, api_key: Optional[str] = None, model: str = "llama-3.1-70b-versatile"):
+
+    def __init__(self, api_key: Optional[str] = None, model: str = "llama-3.3-70b-versatile"):
         """
         Initialize the AI optimizer
-        
+
         Args:
             api_key: Groq API key (defaults to GROQ_API_KEY env var)
-            model: Model to use for optimization
+            model: Model to use for optimization (default: llama-3.3-70b-versatile)
         """
         self.api_key = api_key or os.getenv("GROQ_API_KEY")
         if not self.api_key:
@@ -31,37 +32,38 @@ class AIResumeOptimizer:
                 "GROQ_API_KEY not found in environment variables",
                 "configuration_error"
             )
-        
+
         self.model = model
         self.client = Groq(api_key=self.api_key)
         logger.info(f"AI Optimizer initialized with model: {model}")
-    
+
     def _detect_format(self, resume: str) -> str:
         """
         Auto-detect if resume is LaTeX or Typst
-        
+
         Args:
             resume: Resume source code
-            
+
         Returns:
             "latex" or "typst"
         """
         # LaTeX indicators
         if "\\documentclass" in resume or "\\begin{document}" in resume:
             return "latex"
-        
+
         # Typst indicators (uses # for headings, = for sections)
         if resume.strip().startswith("#") or "\n#" in resume or "\n=" in resume:
             return "typst"
-        
+
         # Default to LaTeX if unclear
-        logger.warning("Could not definitively detect format, defaulting to LaTeX")
+        logger.warning(
+            "Could not definitively detect format, defaulting to LaTeX")
         return "latex"
-    
+
     def _build_system_prompt(self, format_type: str, mode: str) -> str:
         """
         Build the system prompt for the AI
-        
+
         Args:
             format_type: "latex" or "typst"
             mode: "job" or "hackathon"
@@ -70,12 +72,12 @@ class AIResumeOptimizer:
             "latex": """You are an expert at LaTeX resume formatting. You understand LaTeX syntax perfectly and can modify LaTeX documents while preserving their structure and formatting commands.""",
             "typst": """You are an expert at Typst document formatting. You understand Typst syntax perfectly and can modify Typst documents while preserving their structure and formatting."""
         }
-        
+
         mode_context = {
             "job": "a job application",
             "hackathon": "a hackathon application"
         }
-        
+
         return f"""{format_instructions[format_type]}
 
 Your task is to optimize a resume for {mode_context[mode]}. You must follow these CRITICAL rules:
@@ -103,11 +105,11 @@ Optimization strategies you CANNOT use:
 - Adding fake certifications or education
 
 Return ONLY the optimized {format_type.upper()} code, with no explanations, markdown formatting, or additional text."""
-    
+
     def _build_user_prompt(self, mode: str, posting: str, resume: str, additional_message: Optional[str]) -> str:
         """
         Build the user prompt with all context
-        
+
         Args:
             mode: "job" or "hackathon"
             posting: Job/hackathon details
@@ -115,7 +117,7 @@ Return ONLY the optimized {format_type.upper()} code, with no explanations, mark
             additional_message: Additional user instructions
         """
         context = "job posting" if mode == "job" else "hackathon description"
-        
+
         prompt = f"""Here is the {context}:
 
 {posting}
@@ -125,7 +127,7 @@ Return ONLY the optimized {format_type.upper()} code, with no explanations, mark
 Here is my current resume:
 
 {resume}"""
-        
+
         if additional_message:
             prompt += f"""
 
@@ -133,7 +135,7 @@ Here is my current resume:
 
 Additional context about my experience:
 {additional_message}"""
-        
+
         prompt += f"""
 
 ---
@@ -142,9 +144,9 @@ Please optimize my resume for this {context}. Remember:
 - Only modify and improve what's already there
 - Do not fabricate any information
 - Return ONLY the optimized resume code, nothing else"""
-        
+
         return prompt
-    
+
     def optimize_resume(
         self,
         mode: str,
@@ -154,30 +156,31 @@ Please optimize my resume for this {context}. Remember:
     ) -> Tuple[str, str]:
         """
         Optimize a resume using AI
-        
+
         Args:
             mode: "job" or "hackathon"
             posting: Job posting or hackathon details
             current_resume: Current resume source code
             additional_message: Optional additional instructions
-            
+
         Returns:
             Tuple of (optimized_resume, format_type)
-            
+
         Raises:
             AIServiceError: If optimization fails
         """
         # Detect format
         format_type = self._detect_format(current_resume)
         logger.info(f"Detected resume format: {format_type}")
-        
+
         # Build prompts
         system_prompt = self._build_system_prompt(format_type, mode)
-        user_prompt = self._build_user_prompt(mode, posting, current_resume, additional_message)
-        
+        user_prompt = self._build_user_prompt(
+            mode, posting, current_resume, additional_message)
+
         try:
             logger.info(f"Sending optimization request to Groq ({self.model})")
-            
+
             # Call Groq API
             response = self.client.chat.completions.create(
                 model=self.model,
@@ -189,9 +192,9 @@ Please optimize my resume for this {context}. Remember:
                 max_tokens=8000,  # Allow for full resume output
                 top_p=0.9
             )
-            
+
             optimized_resume = response.choices[0].message.content.strip()
-            
+
             # Clean up any markdown code blocks that might have been added
             if optimized_resume.startswith("```"):
                 # Remove opening code block
@@ -201,18 +204,19 @@ Please optimize my resume for this {context}. Remember:
                 if lines[-1].strip() == "```":
                     lines = lines[:-1]
                 optimized_resume = '\n'.join(lines).strip()
-            
-            logger.info(f"Optimization complete: {len(optimized_resume)} characters")
-            
+
+            logger.info(f"Optimization complete: {
+                        len(optimized_resume)} characters")
+
             return optimized_resume, format_type
-            
+
         except Exception as e:
             logger.error(f"Groq API error: {e}")
             raise AIServiceError(
                 f"Failed to optimize resume: {str(e)}",
                 "api_error"
             )
-    
+
     def generate_changes_summary(
         self,
         original: str,
@@ -220,18 +224,18 @@ Please optimize my resume for this {context}. Remember:
     ) -> str:
         """
         Generate a brief summary of what changed (optional enhancement)
-        
+
         Args:
             original: Original resume
             optimized: Optimized resume
-            
+
         Returns:
             Summary string
         """
         # Simple heuristic-based summary
         orig_lines = len(original.split('\n'))
         opt_lines = len(optimized.split('\n'))
-        
+
         if orig_lines == opt_lines:
             return "Content reworded and reordered for better alignment with the posting"
         elif opt_lines > orig_lines:

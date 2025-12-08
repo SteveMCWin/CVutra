@@ -1,0 +1,26 @@
+At SomeRandomCompany, we power the experience economy. Whether we’re building the next great app, running CRM at scale for global brands, delivering technology architectures that support millions of users, or providing world-class data, identity, and insights solutions, it’s all in the name of crafting experiences that set brands apart from the competition. Backed by dentsu's legacy of innovation and creativity originating in Japan, we’ve spent over 35 years helping brands build loyalty, drive growth, and connect meaningfully with their audiences.
+
+We’ve been named a global “Leader” by top industry analyst firms in categories as wide-ranging as digital transformation and commerce, experience design, engineering and technology integration, digital marketing, data science, CRM and loyalty, and customer data management.
+
+
+Key Responsibilities
+
+
+    Build and maintain CI/CD pipelines using Azure DevOps.
+    Deploy and manage applications on OpenShift/Kubernetes using Helm.
+    Deploy and optimize LLMs and AI models on GPU-enabled clusters (vLLM, TensorRT-LLM).
+    Run performance benchmarking to ensure efficiency and accuracy.
+    Implement monitoring and logging with Grafana, Prometheus, Splunk.
+    Develop and maintain Python/FastAPI backend services.
+
+
+Required Skills
+
+
+    Strong experience with OpenShift, Kubernetes, Helm, Azure DevOps.
+    Hands-on experience with AI model deployment on GPU infrastructure.
+    Proficiency in Python and FastAPI.
+    Familiarity with Grafana, Prometheus, Splunk.
+    Knowledge of LLM optimization, container orchestration, and cloud-native environments.
+    Automation-focused, strong problem-solving mindset.
+
