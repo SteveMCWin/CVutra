@@ -28,13 +28,13 @@ backend/
 """
 
 # Import routers
-from app.api.endpoints import compile
+from app.api.endpoints import compile, ai
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
+# Import config and setup logging
+from app.core.config import settings, setup_logging
+
+# Setup logging
+setup_logging(log_level=settings.LOG_LEVEL, log_file=settings.LOG_FILE)
 logger = logging.getLogger(__name__)
 
 
@@ -95,6 +95,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 # Include routers
 app.include_router(compile.router, prefix="/api/compile", tags=["Compilation"])
+app.include_router(ai.router, prefix="/api/ai", tags=["AI Optimization"])
 
 
 @app.get("/")
