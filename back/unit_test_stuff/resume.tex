@@ -1,0 +1,186 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+%----------HEADING----------
+% \begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
+%   \textbf{\href{http://sourabhbajaj.com/}{\Large Sourabh Bajaj}} & Email : \href{mailto:sourabh@sourabhbajaj.com}{sourabh@sourabhbajaj.com}\\
+%   \href{http://sourabhbajaj.com/}{http://www.sourabhbajaj.com} & Mobile : +1-123-456-7890 \\
+% \end{tabular*}
+
+\begin{center}
+    \textbf{\Huge \scshape Stevan Perunicic} \\ \vspace{1pt}
+    \small +381 60 7372767 $|$ \href{mailto:x@x.com}{\underline{stevan.perunicic.usce@gmail.com}} $|$ 
+    \href{https://www.linkedin.com/in/stevan-perunicic-773639277/}{\underline{linkedin.com/in/stevan-perunicic}} $|$
+    \href{https://github.com/SteveMCWin}{\underline{github.com/SteveMCWin}}
+\end{center}
+
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Faculty of Technical Sciences}{Novi Sad, Serbia}
+      {Graduate Electrical and Computer Engineer}{Oct. 2022 -- Present}
+  \resumeSubHeadingListEnd
+
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {DevOps Engineering Intern}{Oct. 2025 -- Nov. 2025}
+      {Sotex Solutions}{Novi Sad, Serbia}
+      \resumeItemListStart
+        \resumeItem{Improved functionality and readability of a project's CI/CD pipeline using GitHub Actions}
+        \resumeItem{Dockerized a full-stack project built on .NET and Angular, managing multiple containers with Docker Compose}
+        \resumeItem{Automated image building, tagging and delivery with bash scripting}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+
+%-----------PROJECTS-----------
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{\href{https://github.com/SteveMCWin/gym_app}{Workout planning, sharing and tracking app}} $|$ \emph{Go, SQLite, Docker, GitHub Actions}}{June 2025 -- Present}
+          \resumeItemListStart
+            \resumeItem{Developed a full-stack web application using the \href{https://gin-gonic.com/}{Gin web frame-work}}
+            \resumeItem{Data storing and management with SQLite, utilizing the spellfix extension for fuzzy searching}
+            \resumeItem{Unit testing and HTTP testing with the \href{https://pkg.go.dev/net/http/httptest}{httptest package}, automated using a GitHub Actions powered CI pipeline}
+            \resumeItem{Implemented a login system with email confirmation, exercise and gym information caching and basic workout analysis}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{\href{https://github.com/SteveMCWin/golang_tic_tac_toe}{Ultimate Tic-Tac-Toe multiplayer web app}} $|$ \emph{Go, Docker, GitHub Actions, OAuth2}}{May 2025 -- Present}
+          \resumeItemListStart
+            \resumeItem{Built a real-time, multiplayer web app, similar to \href{https://www.chess.com/}{chess.com} where users can play \href{https://en.wikipedia.org/wiki/Ultimate_tic-tac-toe}{Ultimate Tic-Tac-Toe} against each other}
+            \resumeItem{Implemented user login with Google or GitHub, using OAuth2.0, storing user data in an SQLite database}
+            \resumeItem{Real time connection is realized through websocket communication}
+            \resumeItem{\href{https://tic-tac-toe-fun.onrender.com/}{Deployed the application} to the Render platform}
+          \resumeItemListEnd
+    \resumeProjectHeading
+          {\textbf{\href{https://github.com/SteveMCWin/cloth}{3D cloth physics simulation}} $|$ \emph{C/C++, OpenGL 3.2+, GLFW CMake}}{Oct 2024 -- Feb 2025}
+          \resumeItemListStart
+            \resumeItem{Built a real-time cloth collision system for college course in Numerical algorithms and numerical software}
+            \resumeItem{The physics of the cloth is based on the mass-spring model, using the Verlet integration algorithm}
+          \resumeItemListEnd
+    \resumeProjectHeading
+          {\textbf{\href{https://github.com/SteveMCWin/pond}{Procedural fish animation/Boids algorithm}} $|$ \emph{C/C++, OpenGL 3.2+, ImGui, CMake}}{Aug 2024 -- Mar 2025}
+          \resumeItemListStart
+            \resumeItem{Made a procedural animation of a school of fish, that move organically by following modified rules of the boids algorithm}
+            \resumeItem{The users are able to tune and save the settings of the app such as the number and look of the fish, using the GUI provided by the ImGui library}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+
+
+%
+%-----------TECHNICAL SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: Go, SQL (SQLite), Bash, C/C++, C\#, HTML} \\
+     \textbf{Developer Tools}{: Git, Docker, GitHub Actions, Linux, NeoVim, VSCode} \\
+    }}
+ \end{itemize}
+
+
+%-------------------------------------------
+\end{document}

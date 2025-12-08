@@ -24,15 +24,15 @@ router = APIRouter()
 async def optimize_resume(request: OptimizeResumeRequest):
     """
     Optimize a resume for a specific job posting or hackathon using AI
-    
+
     This endpoint:
     1. Analyzes the job/hackathon posting
     2. Optimizes the resume to match requirements
     3. Compiles the optimized resume to PDF
     4. Returns both the source code and PDF preview
-    
+
     **Important**: The AI will only modify existing content, never fabricate information.
-    
+
     - **mode**: job or hackathon
     - **posting**: Job posting or hackathon description
     - **current_resume**: Your current resume in LaTeX or Typst
@@ -41,9 +41,10 @@ async def optimize_resume(request: OptimizeResumeRequest):
     start_time = time.time()
     optimizer = get_optimizer()
     compiler = get_compiler()
-    
-    logger.info(f"Optimizing resume for {request.mode} ({len(request.current_resume)} chars)")
-    
+
+    logger.info(f"Optimizing resume for {request.mode} ({
+                len(request.current_resume)} chars)")
+
     try:
         # Step 1: Optimize the resume with AI
         optimized_resume, format_type = optimizer.optimize_resume(
@@ -52,10 +53,10 @@ async def optimize_resume(request: OptimizeResumeRequest):
             current_resume=request.current_resume,
             additional_message=request.additional_message
         )
-        
+
         optimization_time = time.time() - start_time
         logger.info(f"Resume optimized in {optimization_time:.3f}s")
-        
+
         # Step 2: Compile the optimized resume
         compile_start = time.time()
         try:
@@ -65,18 +66,19 @@ async def optimize_resume(request: OptimizeResumeRequest):
                 output_format="pdf"
             )
             compilation_time = time.time() - compile_start
-            logger.info(f"Optimized resume compiled in {compilation_time:.3f}s")
-            
+            logger.info(f"Optimized resume compiled in {
+                        compilation_time:.3f}s")
+
             # Generate changes summary
             changes_summary = optimizer.generate_changes_summary(
                 request.current_resume,
                 optimized_resume
             )
-            
+
             # Return base64 for small files, URL for large files
             if len(output_bytes) < 1024 * 1024:  # 1MB
                 preview_base64 = base64.b64encode(output_bytes).decode('utf-8')
-                
+
                 return OptimizeResumeResponse(
                     success=True,
                     optimized_resume=optimized_resume,
@@ -89,9 +91,11 @@ async def optimize_resume(request: OptimizeResumeRequest):
                 )
             else:
                 # Save large file and return URL
-                file_hash = hashlib.sha256(optimized_resume.encode()).hexdigest()[:16]
-                output_path = compiler.save_output(output_bytes, file_hash, "pdf")
-                
+                file_hash = hashlib.sha256(
+                    optimized_resume.encode()).hexdigest()[:16]
+                output_path = compiler.save_output(
+                    output_bytes, file_hash, "pdf")
+
                 return OptimizeResumeResponse(
                     success=True,
                     optimized_resume=optimized_resume,
@@ -102,11 +106,12 @@ async def optimize_resume(request: OptimizeResumeRequest):
                     model_used=optimizer.model,
                     changes_summary=changes_summary
                 )
-        
+
         except CompilerError as e:
             # If compilation fails, still return the optimized source
-            logger.warning(f"Compilation failed but optimization succeeded: {e.message}")
-            
+            logger.warning(
+                f"Compilation failed but optimization succeeded: {e.message}")
+
             return OptimizeResumeResponse(
                 success=True,
                 optimized_resume=optimized_resume,
@@ -118,11 +123,11 @@ async def optimize_resume(request: OptimizeResumeRequest):
                 model_used=optimizer.model,
                 changes_summary="Resume optimized but compilation failed. Please check the output for syntax errors."
             )
-    
+
     except AIServiceError as e:
         total_time = time.time() - start_time
         logger.error(f"AI optimization failed: {e.message}")
-        
+
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail={
@@ -132,11 +137,12 @@ async def optimize_resume(request: OptimizeResumeRequest):
                 "details": str(e)
             }
         )
-    
+
     except Exception as e:
         total_time = time.time() - start_time
-        logger.error(f"Unexpected error during optimization: {e}", exc_info=True)
-        
+        logger.error(f"Unexpected error during optimization: {
+                     e}", exc_info=True)
+
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail={
@@ -155,7 +161,7 @@ async def ai_health():
     """
     try:
         optimizer = get_optimizer()
-        
+
         return {
             "status": "healthy",
             "service": "groq",
@@ -184,9 +190,9 @@ async def list_available_models():
     return {
         "models": [
             {
-                "id": "llama-3.1-70b-versatile",
-                "name": "Llama 3.1 70B",
-                "description": "Best quality, slower",
+                "id": "llama-3.3-70b-versatile",
+                "name": "Llama 3.3 70B",
+                "description": "Latest and most capable model",
                 "recommended": True
             },
             {
